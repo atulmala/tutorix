@@ -13,12 +13,21 @@ describe('resolveLegalOrigin', () => {
     ).toBe('https://www.tutorix.tech');
   });
 
-  it('falls back to production for non-production origins in release', () => {
+  it('keeps staging origin in QA release when env is inlined', () => {
     expect(
       resolveLegalOrigin({ fromEnv: 'https://dev.tutorix.tech', isDev: false }),
-    ).toBe('https://www.tutorix.tech');
+    ).toBe('https://dev.tutorix.tech');
+  });
+
+  it('falls back to production for disallowed origins in release', () => {
     expect(
       resolveLegalOrigin({ fromEnv: 'http://localhost:4200', isDev: false }),
+    ).toBe('https://www.tutorix.tech');
+    expect(
+      resolveLegalOrigin({
+        fromEnv: 'https://evil.example.com',
+        isDev: false,
+      }),
     ).toBe('https://www.tutorix.tech');
     expect(resolveLegalOrigin({ fromEnv: '', isDev: false })).toBe(
       'https://www.tutorix.tech',

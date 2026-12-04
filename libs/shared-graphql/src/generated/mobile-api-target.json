@@ -1,0 +1,7 @@
+{
+  "target": "qa",
+  "graphql": "https://dev.tutorix.tech/api/graphql",
+  "frontend": "https://dev.tutorix.tech",
+  "versionCode": 8,
+  "versionName": "1.0.0"
+}

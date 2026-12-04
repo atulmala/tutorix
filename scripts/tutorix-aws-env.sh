@@ -110,7 +110,7 @@ case "$ACTION" in
   if [[ "$ENV" == "production" ]]; then
       echo "Note: production should stay up via AWS scheduler config; use start after a manual stop or cold boot."
     else
-      echo "Note: stop staging when testing is done: bash scripts/tutorix-aws-env.sh staging stop"
+      echo "Note: staging is kept up during closed testing; stop when done: bash scripts/tutorix-aws-env.sh staging stop"
     fi
     current="$(state)"
     if [[ "$current" != "running" ]]; then

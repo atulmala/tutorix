@@ -1,7 +1,9 @@
 import {
   PRODUCTION_MOBILE_GRAPHQL_ENDPOINT,
   isInsecureMobileGraphQLEndpoint,
+  isAllowedReleaseMobileUrl,
   isProductionMobileUrl,
+  isQaMobileUrl,
   resolveMobileGraphQLEndpoint,
 } from './endpoint';
 
@@ -67,12 +69,22 @@ describe('resolveMobileGraphQLEndpoint', () => {
     ).toBe('https://tutorix.tech/api/graphql');
   });
 
-  it('rejects a non-production HTTPS env in release', () => {
+  it('keeps staging QA HTTPS env in release when inlined from TUTORIX_QA_BUILD', () => {
+    const qa = 'https://dev.tutorix.tech/api/graphql';
+    expect(
+      resolveMobileGraphQLEndpoint({
+        isDev: false,
+        env: { NX_GRAPHQL_ENDPOINT: qa },
+      }),
+    ).toBe(qa);
+  });
+
+  it('rejects unknown HTTPS env in release', () => {
     expect(
       resolveMobileGraphQLEndpoint({
         isDev: false,
         env: {
-          NX_GRAPHQL_ENDPOINT: 'https://dev.tutorix.tech/api/graphql',
+          NX_GRAPHQL_ENDPOINT: 'https://evil.example.com/api/graphql',
         },
       }),
     ).toBe(PRODUCTION_MOBILE_GRAPHQL_ENDPOINT);
@@ -87,6 +99,15 @@ describe('resolveMobileGraphQLEndpoint', () => {
         },
       }),
     ).toBe('https://dev.tutorix.tech/api/graphql');
+  });
+});
+
+describe('isQaMobileUrl and isAllowedReleaseMobileUrl', () => {
+  it('accepts staging hosts for QA builds', () => {
+    expect(isQaMobileUrl('https://dev.tutorix.tech/api/graphql')).toBe(true);
+    expect(isQaMobileUrl('https://dev-admin.tutorix.tech/')).toBe(true);
+    expect(isAllowedReleaseMobileUrl('https://dev.tutorix.tech')).toBe(true);
+    expect(isAllowedReleaseMobileUrl('https://www.tutorix.tech')).toBe(true);
   });
 });
 
