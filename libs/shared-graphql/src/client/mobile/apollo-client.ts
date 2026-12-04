@@ -66,7 +66,7 @@ export function getMobileGraphQLEndpoint(): string {
     devLanHost: getDevLanHost(),
     isAndroidEmulator: isAndroidEmulator(),
   });
-  console.log('[GraphQL Endpoint - Mobile] Device endpoint:', endpoint);
+  console.warn('[GraphQL Endpoint - Mobile] Device endpoint:', endpoint);
   return endpoint;
 }
 

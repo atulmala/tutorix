@@ -3,7 +3,11 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 const path = require('path');
 const { config } = require('dotenv');
 const { applyDevLanHost, applyGraphqlEndpointAlias } = require('./detect-lan-host.cjs');
-const { applyStoreEnv, isStoreBuild } = require('./load-store-env.cjs');
+const {
+  applyBundleEnv,
+  isQaBuild,
+  isStoreBuild,
+} = require('./load-store-env.cjs');
 
 // Load environment variables from .env file
 // This makes them available to Metro bundler's process.env
@@ -12,12 +16,17 @@ try {
 } catch {
   // Silently fail if .env doesn't exist
 }
-const storeBuild = applyStoreEnv();
-const lanHost = storeBuild || isStoreBuild() ? null : applyDevLanHost();
+const bundleEnv = applyBundleEnv();
+const lanHost =
+  bundleEnv || isStoreBuild() || isQaBuild() ? null : applyDevLanHost();
 applyGraphqlEndpointAlias();
-if (storeBuild) {
+if (bundleEnv === 'store') {
   console.log(
     `[metro] TUTORIX_STORE_BUILD=1 NX_GRAPHQL_ENDPOINT=${process.env.NX_GRAPHQL_ENDPOINT || ''}`,
+  );
+} else if (bundleEnv === 'qa') {
+  console.log(
+    `[metro] TUTORIX_QA_BUILD=1 NX_GRAPHQL_ENDPOINT=${process.env.NX_GRAPHQL_ENDPOINT || ''}`,
   );
 } else if (lanHost) {
   console.log(`[metro] DEV_LAN_HOST=${lanHost}`);
@@ -56,7 +65,9 @@ const workspaceNativeDeps = {
  */
 const customConfig = {
   // Env values are inlined by Babel, so store and dev transforms must not share cache entries.
-  cacheVersion: `mobile-agora-commonjs-native-check-v2${storeBuild ? '-store' : ''}`,
+  cacheVersion: `mobile-agora-commonjs-native-check-v2${
+    bundleEnv === 'store' ? '-store' : bundleEnv === 'qa' ? '-qa' : ''
+  }`,
   transformer: {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },

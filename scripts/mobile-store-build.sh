@@ -14,12 +14,18 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 export TUTORIX_STORE_BUILD=1
+unset TUTORIX_QA_BUILD
 
 echo "TUTORIX_STORE_BUILD=1"
 echo "GraphQL will be inlined from apps/mobile/.env.store"
 
 if [[ "$PLATFORM" == "android" ]]; then
+  bash "$REPO_ROOT/scripts/write-mobile-api-target.sh" store
   cd apps/mobile/android
+  rm -rf \
+    app/build/generated/assets/createBundleReleaseJsAndAssets \
+    app/build/generated/res/createBundleReleaseJsAndAssets \
+    app/build/intermediates/assets/release
   ./gradlew bundleRelease
   echo "AAB: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab"
 else

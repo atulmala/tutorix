@@ -32,9 +32,16 @@ react {
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
-    //   Only release variants are bundled, and they must inline .env.store
-    //   (production URLs) even when built with plain `./gradlew bundleRelease`.
-    nodeExecutableAndArgs = ["env", "TUTORIX_STORE_BUILD=1", "node"]
+    //   Release bundles inline `.env.store` (default) or `.env.qa` for QA (see mobile-qa-*.sh).
+    //   Pass -PtutorixQaBuild so the correct env wins even if a Gradle daemon was started
+    //   without TUTORIX_QA_BUILD in the shell.
+    def tutorixQaBundle =
+        project.hasProperty("tutorixQaBuild") ||
+        System.getenv("TUTORIX_QA_BUILD") == "1"
+  // Strip the opposite flag so a long-lived Gradle daemon cannot leak store env into QA bundles.
+    nodeExecutableAndArgs = tutorixQaBundle
+        ? ["env", "-u", "TUTORIX_STORE_BUILD", "TUTORIX_QA_BUILD=1", "node"]
+        : ["env", "-u", "TUTORIX_QA_BUILD", "TUTORIX_STORE_BUILD=1", "node"]
     //
     //   The command to run when bundling. By default is 'bundle'
     // bundleCommand = "ram-bundle"
@@ -111,7 +118,7 @@ android {
         applicationId "com.tutorix.tech"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
+        versionCode 8
         versionName "1.0.0"
     }
     signingConfigs {

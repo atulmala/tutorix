@@ -1,4 +1,5 @@
-import { isProductionMobileUrl } from '@tutorix/shared-graphql/client/mobile/endpoint';
+import { getBundledReleaseFrontendOrigin } from '@tutorix/shared-graphql/client/mobile/bundle-api-target';
+import { isAllowedReleaseMobileUrl } from '@tutorix/shared-graphql/client/mobile/endpoint';
 
 export const BRAND_NAME = 'Tutorix';
 
@@ -32,15 +33,22 @@ export function resolveLegalOrigin(options: {
   if (options.isDev) {
     return fromEnv || 'https://dev.tutorix.tech';
   }
-  return fromEnv && isProductionMobileUrl(fromEnv)
-    ? fromEnv
-    : PRODUCTION_FRONTEND_ORIGIN;
+  if (fromEnv && isAllowedReleaseMobileUrl(fromEnv)) {
+    return fromEnv.replace(/\/$/, '');
+  }
+  return PRODUCTION_FRONTEND_ORIGIN;
 }
 
 function legalOrigin(): string {
+  if (!isDevRuntime()) {
+    return resolveLegalOrigin({
+      fromEnv: getBundledReleaseFrontendOrigin(),
+      isDev: false,
+    });
+  }
   return resolveLegalOrigin({
     fromEnv: process.env.VITE_FRONTEND_URL || process.env.NX_FRONTEND_URL || '',
-    isDev: isDevRuntime(),
+    isDev: true,
   });
 }
 

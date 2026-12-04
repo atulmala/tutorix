@@ -1,0 +1,5 @@
+{
+  "target": "store",
+  "graphql": "https://www.tutorix.tech/api/graphql",
+  "frontend": "https://www.tutorix.tech"
+}

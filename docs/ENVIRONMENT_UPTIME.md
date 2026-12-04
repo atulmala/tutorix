@@ -1,6 +1,6 @@
 # Tutorix environment uptime (EC2)
 
-Google Play / App Store release means **production must stay up 24×7**. **Staging stays stopped** unless you are actively testing.
+Google Play / App Store release means **production must stay up 24×7**. During **closed testing + QA on staging**, keep **staging running** as well until that window ends.
 
 ## Instances (us-east-1)
 
@@ -11,16 +11,22 @@ Google Play / App Store release means **production must stay up 24×7**. **Stagi
 
 Both use the same Docker stack — see [DEPLOYMENT_EC2.md](./DEPLOYMENT_EC2.md).
 
-## Policy (from Nov 2026)
+## Policy
 
-| Environment | EC2 schedule |
+| Environment | Target uptime |
 |-------------|----------------|
-| **Production** | Always **running** (no nightly stop) |
-| **Staging** | Always **stopped**; start only for a test window, then stop again |
+| **Production** | **24×7** (no nightly stop) |
+| **Staging** | **24×7** while Play closed testing / vendor QA is in progress; stop manually when done |
 
-### Legacy schedule (disable for production)
+### Legacy schedule (09:00–22:00 IST) — turn off in AWS
 
-Previously both hosts followed **09:00–22:00 IST** (start **03:30 UTC**, stop **16:30 UTC**). Staging last stopped with reason around **16:30 UTC** — that pattern should **not** apply to production anymore.
+If instances are **stopped outside that window** or **only run daytime**, the old **EventBridge / Instance Scheduler** rules are probably still active (start **03:30 UTC**, stop **16:30 UTC** ≈ 09:00–22:00 IST).
+
+Repo policy is **24×7 for both** until you revert staging; **disabling those rules requires an AWS principal that can edit EventBridge/Scheduler** (the `classup` IAM user cannot `ListRules`). After you disable stop/start schedules, instances stay up until someone stops them or a rule is re-enabled.
+
+**Dec 2025:** Both EventBridge/Scheduler rules that enforced 09:00–22:00 IST were **disabled** in the AWS console — instances should stay running until manually stopped or rules are re-enabled.
+
+If either host is **stopped** unexpectedly, check EC2 state and run `bash scripts/tutorix-aws-env.sh <production|staging> start`.
 
 ## One-time AWS change (admin console)
 
@@ -28,16 +34,14 @@ The IAM user `classup` can start/stop EC2 and use SSM but **cannot** list or edi
 
 1. Open **EventBridge** → **Rules** (or **Scheduler** → **Schedules**) in **us-east-1**.
 2. Find rules that **start** and **stop** Tutorix EC2 instances (names often include `tutorix`, `start`, `stop`, or **Instance Scheduler** stack outputs).
-3. **Production (`i-02c8f353467b88ec9`):**
-   - Remove it from any **stop** schedule, **or** assign an “always on” schedule if you use [Instance Scheduler](https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/welcome.html).
-   - Remove **start** rules if they only exist to match the old daytime window (the instance should not be stopped nightly).
-4. **Staging (`i-066ca9810c7218e87`):**
-   - **Disable or delete** any **automatic start** rule (no 09:00 IST boot).
-   - Keep or add a **stop** rule only if you want a safety net after manual starts; otherwise rely on manual `stop` below.
+3. **Production (`i-02c8f353467b88ec9`) and staging (`i-066ca9810c7218e87`):**
+   - **Disable or remove** the **stop** rule (16:30 UTC / 22:00 IST) for **both** instances while you need 24×7.
+   - **Disable** the **start** rule (03:30 UTC / 09:00 IST) if you no longer want daytime-only windows — or leave start disabled and keep instances running manually.
+   - Alternatively assign **always-on** in [Instance Scheduler](https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/welcome.html) and remove both from “office hours” periods.
 
 If you use **Instance Scheduler** (DynamoDB registry rather than tags), open the solution’s **Schedules** / **Periods** in the stack console and register **only staging** for manual or ad-hoc use — **exclude production** from stop periods.
 
-After changes, confirm in **EC2** → **Instances** that production stays **running** past 22:00 IST and staging remains **stopped** unless you started it.
+After changes, confirm both instances stay **running** past **22:00 IST** without a scheduled stop.
 
 ## Manual start / stop (CLI)
 

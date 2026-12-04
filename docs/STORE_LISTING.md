@@ -32,6 +32,8 @@ If you archive from Xcode, add `TUTORIX_STORE_BUILD=1` to the Release scheme env
 
 Upload an **AAB**, not an APK. Confirm the 16 KB page-size requirement on the Play pre-launch report.
 
+For **Play closed testing** (staging API + sandbox payments on server), use the QA AAB: [`PLAY_CLOSED_TESTING.md`](./PLAY_CLOSED_TESTING.md) (`npm run mobile:qa:android`). Use **store** build (`mobile:store:android`) for production release.
+
 ## Firebase Remote Config
 
 Console → Remote Config. After the first store listings exist, publish:
