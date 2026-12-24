@@ -63,6 +63,16 @@ if ! bash "$REPO_ROOT/scripts/mobile-android-usb-tunnel.sh"; then
     echo ""
 fi
 
+# Gradle requires JAVA_HOME/bin/java. Older shells still export Android Studio's
+# removed jre path; prefer an installed JDK 17 when the current value is unusable.
+if [[ -z "${JAVA_HOME:-}" || ! -x "${JAVA_HOME}/bin/java" ]]; then
+    if resolved_java_home="$(/usr/libexec/java_home -v 17 2>/dev/null)" && [[ -x "${resolved_java_home}/bin/java" ]]; then
+        export JAVA_HOME="$resolved_java_home"
+    elif [[ -x "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java" ]]; then
+        export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+    fi
+fi
+
 # Run Android app (this will connect to the running Metro bundler)
 npx nx run-android mobile
 

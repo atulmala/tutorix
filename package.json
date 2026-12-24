@@ -170,6 +170,7 @@
     "@react-native-firebase/app": "^23.8.4",
     "@react-native-firebase/crashlytics": "^23.8.4",
     "@react-native-firebase/messaging": "^23.8.4",
+    "@react-native-firebase/remote-config": "^23.8.4",
     "@types/pdfkit": "^0.17.6",
     "agora-react-native-rtm": "^2.2.6",
     "agora-rtc-sdk-ng": "^4.24.8",

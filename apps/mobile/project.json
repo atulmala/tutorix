@@ -33,7 +33,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["link-native-deps"],
       "options": {
-        "command": "react-native run-ios --extra-params \"-allowProvisioningUpdates\"",
+        "command": "bash ../../scripts/mobile-run-ios.sh",
         "cwd": "apps/mobile"
       }
     },

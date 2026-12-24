@@ -68,5 +68,21 @@ target 'Mobile' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    # Xcode 27 rejects simulator deployment targets below 15.0.
+    installer.pods_project.targets.each do |pod_target|
+      pod_target.build_configurations.each do |build_config|
+        current = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || current.to_f < 15.1
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        end
+      end
+    end
+    # Xcode 27 Clang rejects fmt 11.0.2 consteval checks under C++20.
+    installer.pods_project.targets.each do |pod_target|
+      next unless pod_target.name == 'fmt'
+      pod_target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
   end
 end
