@@ -8,6 +8,8 @@
     "serve:web": "nx serve web",
     "serve:admin": "nx serve web-admin",
     "mobile:ios": "nx run-ios mobile",
+    "mobile:ios:simulator": "nx run-ios mobile -- --simulator \"iPhone 17\"",
+    "mobile:ios:device": "nx run-ios mobile -- --device",
     "mobile:iphone": "bash scripts/mobile-ios-device.sh iphone",
     "mobile:ipad": "bash scripts/mobile-ios-device.sh ipad",
     "mobile:android": "bash scripts/start-android.sh",

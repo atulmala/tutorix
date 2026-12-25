@@ -34,7 +34,8 @@
       "dependsOn": ["link-native-deps"],
       "options": {
         "command": "bash ../../scripts/mobile-run-ios.sh",
-        "cwd": "apps/mobile"
+        "cwd": "apps/mobile",
+        "forwardAllArgs": true
       }
     },
     "run-android": {
